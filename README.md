@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GifteryArt — first UI cycle
 
-## Getting Started
+A navigable Next.js / React website with Three.js presentation models. UI-only: no backend, authentication, security system, checkout, or persistence.
 
-First, run the development server:
+## Run
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the localhost URL printed by Next.js. `npm run lint` and `npm run build` verify the project.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` — animated GIFT hero, products, gifting occasions, story, FAQ
+- `/generator` — product selector
+- `/generator/puzzle-keycap` and `/generator/fidget-clicker` — interactive visual demos
+- `/dashboard` — sample designs, search/filter and order history
+- `/desain/gift`, `/desain/love`, `/desain/hi` — sample design details
+- `/masuk`, `/akun` — account UI previews; no Clerk connection
+- `/tentang`, `/bantuan`, `/cara-pesan`, `/privasi`, `/ketentuan`
 
-## Learn More
+All demo data and temporary IDR prices live in `lib/demo.ts`. Editor changes live only in React state. Saving and sign-in explain that they are not connected. Order examples are not actual transactions.
 
-To learn more about Next.js, take a look at the following resources:
+## Visuals
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`components/key-scene.tsx` builds the Three.js keycaps with rounded meshes, raised letters, soft shadows, subtle rotation and sequential presses. It includes reduced-motion behavior, resize handling, offscreen render suppression, a WebGL fallback and resource cleanup. This scene is for presentation, not production printing.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`components/ui.tsx` contains reusable CSS product illustrations and content sections. `components/shell.tsx` owns navigation/footer. `app/globals.css` contains the blue/ivory responsive design system. `app/[...slug]/page.tsx` provides the finite UI routes, while unknown paths render a custom 404.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The gift-mark logo is a placeholder. Original product photographs, videos, customer reviews, and the event destination URL are still pending. No customer testimonials or store statistics have been fabricated. The existing Shopee store URL is linked directly.
