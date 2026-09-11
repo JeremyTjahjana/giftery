@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Sparkles } from "lucide-react";
+import ProductVisual from "./product-visual";
+import { ArrowUpRight, ArrowRight, ChevronDown } from "lucide-react";
 
 export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="eyebrow">
-      <span />
-      {children}
-    </div>
-  );
+  return <div className="eyebrow">{children}</div>;
 }
 export function PageIntro({
   tag,
@@ -31,12 +27,7 @@ export function DemoNotice({
 }: {
   children?: React.ReactNode;
 }) {
-  return (
-    <div className="demo-notice">
-      <Sparkles size={15} />
-      {children}
-    </div>
-  );
+  return <div className="demo-notice">{children}</div>;
 }
 export function KeyArt({
   word = "GIFT",
@@ -50,7 +41,6 @@ export function KeyArt({
       className={`key-art ${variant}`}
       aria-label={`Ilustrasi keycap ${word}`}
     >
-      <div className="art-orbit" />
       <div className="art-keys">
         {word.split("").map((letter, i) => (
           <div key={i} className={`art-base key-${i % 4}`}>
@@ -59,7 +49,6 @@ export function KeyArt({
           </div>
         ))}
       </div>
-      <span className="art-caption">a little click, a lot of joy.</span>
     </div>
   );
 }
@@ -68,47 +57,36 @@ export function ProductCards() {
     <div className="product-grid">
       <Link className="product-card" href="/generator/fidget-clicker">
         <div className="product-image peach">
-          <span className="tiny-tag">BEBAS JADI KAMU</span>
-          <KeyArt word="♥" variant="peach single" />
-          <span className="round-arrow">
+          <ProductVisual word="G" single />
+          <span className="product-arrow">
             <ArrowUpRight size={23} />
           </span>
         </div>
         <div className="product-info">
           <div>
             <h3>Fidget Clicker</h3>
-            <p>Satu klik kecil. Banyak kemungkinan.</p>
+            <p>Satu switch untuk diklik, dengan tampilan personal.</p>
           </div>
           <span className="price">
             Rp 35.000<small>Harga sementara</small>
           </span>
         </div>
-        <div className="product-tags">
-          <span>Bentuk personal</span>
-          <span>Warna pilihanmu</span>
-          <span>1 switch</span>
-        </div>
       </Link>
       <Link className="product-card" href="/generator/puzzle-keycap">
         <div className="product-image lavender">
-          <span className="tiny-tag">HURUF YANG PUNYA CERITA</span>
-          <KeyArt word="YOU" variant="lavender" />
-          <span className="round-arrow">
+          <ProductVisual word="YOU" />
+          <span className="product-arrow">
             <ArrowUpRight size={23} />
           </span>
         </div>
         <div className="product-info">
           <div>
             <h3>Puzzle Keycap Custom</h3>
-            <p>Rangkai nama. Simpan ceritanya.</p>
+            <p>Rangkai huruf jadi nama, lalu pilih warna tiap keycap.</p>
           </div>
           <span className="price">
             Rp 12.000<small>per huruf · sementara</small>
           </span>
-        </div>
-        <div className="product-tags">
-          <span>Nama personal</span>
-          <span>Mix & match warna</span>
         </div>
       </Link>
     </div>
@@ -118,22 +96,16 @@ export function ClosingCTA() {
   return (
     <section className="closing container">
       <div>
-        <span className="eyebrow light">
-          DIBUAT PERSONAL. DIBERI DENGAN HATI.
-        </span>
         <h2>
           Hadiah kecil.
           <br />
           Artinya besar.
         </h2>
-        <p>Sekarang, giliran kamu bikin ceritanya.</p>
+        <p>Coba huruf dan warna di studio demo. Tanpa perlu masuk.</p>
       </div>
-      <Link className="button white" href="/masuk">
-        Bikin hadiahmu <ArrowUpRight size={19} />
+      <Link className="text-link closing-link" href="/generator">
+        Coba desain hadiah <ArrowUpRight size={19} />
       </Link>
-      <div className="closing-flower" aria-hidden="true">
-        ✳
-      </div>
     </section>
   );
 }
@@ -163,7 +135,7 @@ export function FAQ({ full = false }: { full?: boolean }) {
           <summary>
             <span className="faq-index">0{i + 1}</span>
             {q}
-            <span className="faq-plus">+</span>
+            <ChevronDown className="faq-chevron" size={20} aria-hidden="true" />
           </summary>
           <p>{a}</p>
         </details>

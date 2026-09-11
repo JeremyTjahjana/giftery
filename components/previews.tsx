@@ -17,8 +17,10 @@ import { designs, rupiah } from "@/lib/demo";
 
 export function EditorPreview({ puzzle }: { puzzle: boolean }) {
   const [word, setWord] = useState("GIFT");
+  const [keyCount, setKeyCount] = useState(4);
   const [color, setColor] = useState("");
   const [message, setMessage] = useState(false);
+  const [viewVersion, setViewVersion] = useState(0);
   const palette = [
     ["#548eea", "Biru"],
     ["#efa4b8", "Pink"],
@@ -28,19 +30,18 @@ export function EditorPreview({ puzzle }: { puzzle: boolean }) {
   ];
   return (
     <>
-      <DemoNotice>
-        Studio preview · Coba tampilan huruf dan warna. Desain belum disimpan
-        atau siap dicetak.
-      </DemoNotice>
+      <DemoNotice>Preview desain · Belum tersimpan atau siap cetak.</DemoNotice>
       <div className="editor-grid">
-        <div className="preview-panel">
+        <div className="preview-panel clicker-workspace">
           <div className="preview-top">
-            <span>STUDIO GIFTERYART / 3D</span>
+            <span>Preview 3D</span>
             <button
               className="icon-button"
               aria-label="Reset preview"
               onClick={() => {
+                setViewVersion((v) => v + 1);
                 setWord("GIFT");
+                setKeyCount(4);
                 setColor("");
               }}
             >
@@ -48,39 +49,69 @@ export function EditorPreview({ puzzle }: { puzzle: boolean }) {
             </button>
           </div>
           <KeyScene
-            word={puzzle ? word || " " : "G"}
+            key={viewVersion}
+            interactive
+            word={puzzle ? word.padEnd(keyCount, " ") : "G"}
             single={!puzzle}
             color={color || undefined}
           />
           <div className="preview-bottom">
-            Model ilustrasi · bukan model produksi
+            Seret: putar · Scroll / cubit: zoom · Klik kanan / dua jari: geser
           </div>
         </div>
         <div className="control-panel">
           <Eyebrow>BUAT JADI PERSONAL</Eyebrow>
           <h1 className="editor-title">
-            {puzzle ? "Huruf kecil, cerita besar." : "Satu klik untuk kamu."}
+            {puzzle ? "Huruf kecil, cerita besar." : "Fidget Clicker"}
           </h1>
           <p>
             {puzzle
               ? "Bayangkan nama atau pesan kecil dalam warna favoritmu."
-              : "Kenali tampilan clicker sebelum studio lengkap hadir."}
+              : "Pilih warna keycap."}
           </p>
           {puzzle && (
             <>
+              <span className="field-label">
+                Jumlah keycap <span>Maksimal 8</span>
+              </span>
+              <div className="key-count-control">
+                <button
+                  type="button"
+                  aria-label="Kurangi keycap"
+                  disabled={keyCount <= 1}
+                  onClick={() => {
+                    setKeyCount(keyCount - 1);
+                    setWord(word.slice(0, keyCount - 1));
+                  }}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{keyCount} keycap</output>
+                <button
+                  type="button"
+                  aria-label="Tambah keycap"
+                  disabled={keyCount >= 8}
+                  onClick={() => setKeyCount(keyCount + 1)}
+                >
+                  +
+                </button>
+              </div>
               <label className="field-label" htmlFor="letters">
-                Huruf pilihanmu <span>{word.length}/7</span>
+                Huruf pilihanmu <span>{word.length}/8</span>
               </label>
               <input
                 id="letters"
                 className="text-input"
                 value={word}
-                maxLength={7}
-                onChange={(e) =>
-                  setWord(
-                    e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
-                  )
-                }
+                maxLength={8}
+                onChange={(e) => {
+                  const value = e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, "")
+                    .slice(0, 8);
+                  setWord(value);
+                  setKeyCount((count) => Math.max(count, value.length, 1));
+                }}
               />
             </>
           )}
@@ -107,7 +138,7 @@ export function EditorPreview({ puzzle }: { puzzle: boolean }) {
           </button>
           <div className="control-total">
             <span>Harga sementara</span>
-            <strong>{rupiah(puzzle ? word.length * 12000 : 35000)}</strong>
+            <strong>{rupiah(puzzle ? keyCount * 12000 : 35000)}</strong>
           </div>
           <small>
             Belum termasuk ongkir. Huruf, warna, dan model hanya untuk mencoba
@@ -143,9 +174,7 @@ export function Dashboard() {
       <div className="dashboard-heading">
         <div>
           <Eyebrow>RUANG KECIL KAMU</Eyebrow>
-          <h1>
-            Hai, teman Giftery! <span className="wave">✳</span>
-          </h1>
+          <h1>Hai, teman Giftery!</h1>
           <p>Ide yang kamu simpan. Hadiah yang punya cerita.</p>
         </div>
         <Link href="/generator" className="button">

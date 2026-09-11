@@ -105,8 +105,8 @@ export function Header() {
             <UserRound size={17} />
             <span>Dashboard</span>
           </Link>
-          <Link className="button small" href="/masuk">
-            Bikin sendiri <ArrowUpRight size={16} />
+          <Link className="button small" href="/generator">
+            Coba desain <ArrowUpRight size={16} />
           </Link>
           <button
             className="menu-toggle"
@@ -158,15 +158,6 @@ export function Footer() {
           <Link href="/bantuan">Pertanyaan umum</Link>
           <Link href="/dashboard">Desain & pesananmu</Link>
         </div>
-        <div className="footer-note">
-          <span className="small-flower">✳</span>
-          <p>
-            Small things.
-            <br />
-            <strong>Meaningful feelings.</strong>
-          </p>
-          <span>Dibuat untuk jadi berarti.</span>
-        </div>
       </div>
       <div className="container footer-bottom">
         <span>
@@ -176,7 +167,7 @@ export function Footer() {
           <Link href="/privasi">Privasi</Link>
           <Link href="/ketentuan">Ketentuan</Link>
           <span className="country-dot">
-            ● <span>Indonesia</span>
+            <span>Indonesia</span>
           </span>
         </div>
       </div>

@@ -146,11 +146,9 @@ export default async function Page({
   else if (path === "bantuan")
     content = (
       <>
-        <PageIntro
-          tag="SEDIKIT BANTUAN, BANYAK IDE"
-          title="Ada yang bikin penasaran?"
-          text="Dari memilih hadiah sampai mengirim kode desain. Temukan jawabannya di sini."
-        />
+        <div className="page-intro help-intro">
+          <h1>FAQ dan Bantuan</h1>
+        </div>
         <div className="help-layout">
           <FAQ full />
           <div className="help-contact">
