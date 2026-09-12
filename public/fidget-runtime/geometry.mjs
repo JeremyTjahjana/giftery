@@ -166,57 +166,44 @@ export async function buildModel(raster, s) {
   const ob = outer.bounds(), factor = s.size / Math.max(ob.max[0] - ob.min[0], ob.max[1] - ob.min[1]);
   body = body.scale(factor); outer = outer.scale(factor);
   regions = regions.map(r => ({ ...r, shape: r.shape.scale(factor) }));
-  let capBody = body;
-  let bounds = outer.bounds();
-  // Find an interior point with the most room for the fixed-size MX plate opening.
-  let seat = [0, 0], score = Infinity;
-  const seatSquare = CS.square([17.4, 17.4], true);
-  for (let y = bounds.min[1]; y <= bounds.max[1]; y += 2) for (let x = bounds.min[0]; x <= bounds.max[0]; x += 2) {
-    const missing = seatSquare.translate([x, y]).subtract(body).area();
-    const weighted = missing * 100 + Math.hypot(x, y);
-    if (weighted < score) { score = weighted; seat = [x, y]; }
-  }
-  let fits = seatSquare.translate(seat).subtract(body).area() < 0.1;
-  if (!fits) {
-    // The small stem belongs to the outlined cap; the larger switch plate belongs to the housing.
-    // Keeping those footprints separate avoids a rectangular block over the lettering.
-    score = Infinity;
-    const stemFootprint = CS.circle(3.3, 24);
-    for (let y = bounds.min[1]; y <= bounds.max[1]; y += 1.8) for (let x = bounds.min[0]; x <= bounds.max[0]; x += 1.8) {
-      const missing = stemFootprint.translate([x,y]).subtract(body).area();
-      const weighted = missing*25 + Math.hypot(x,y)*2;
-      if(weighted<score){score=weighted;seat=[x,y];}
-    }
-    seat = seat.map((v, i) => bounds.max[i] - bounds.min[i] >= 22
-      ? Math.max(bounds.min[i] + 11, Math.min(bounds.max[i] - 11, v)) : (bounds.min[i] + bounds.max[i]) / 2);
-    capBody = capBody.add(stemFootprint.translate(seat));
-    body = body.add(CS.square([17.8, 17.8], true).offset(0.8, 'Round', 2, 24).translate(seat));
-    outer = body.offset(1.2, 'Round', 2, 32);
-    bounds = outer.bounds();
-    const correction = s.size / Math.max(bounds.max[0]-bounds.min[0], bounds.max[1]-bounds.min[1]);
-    body = body.scale(correction); capBody = capBody.scale(correction); outer = outer.scale(correction);
-    regions = regions.map(r => ({...r, shape:r.shape.scale(correction)}));
-    seat = seat.map(v => v*correction);
-    fits = seatSquare.translate(seat).subtract(body).area() < 0.1;
-  }
+  const seat = [0, 0];
+  const stemFootprint = CS.circle(3.3, 24);
+  let capBody = body.add(stemFootprint);
+  // A Cherry MX-compatible switch is always centered. Its nominal plate cutout is
+  // exactly 14 × 14 mm; the surrounding 19 mm station supports the switch clips.
+  const mxCutout = CS.square([14, 14], true);
+  const switchStation = CS.square([19, 19], true).offset(0.6, 'Round', 2, 24);
+  body = body.add(switchStation);
+  outer = body.offset(1.2, 'Round', 2, 32);
+  const centeredBounds = outer.bounds();
+  const centeredScale = s.size / Math.max(centeredBounds.max[0]-centeredBounds.min[0], centeredBounds.max[1]-centeredBounds.min[1]);
+  body = body.scale(centeredScale); capBody = capBody.scale(centeredScale); outer = outer.scale(centeredScale);
+  regions = regions.map(r => ({...r, shape:r.shape.scale(centeredScale)}));
   const warnings = [];
-  if (!fits) warnings.push('Ruang switch MX belum cukup. Perbesar ukuran atau pilih Disk / Round sq. sebelum uji cetak.');
   if (s.size > 75) warnings.push('Cap panjang perlu uji kestabilan saat ditekan di ujung.');
-  let cap = capBody.extrude(2.6).translate([0, 0, 10.4]);
-  if (fits) {
-    const mount = M.cylinder(4.4, 3.1, 3.1, 32).translate([...seat, 6.1]);
-    const cross = M.union([
-      M.cube([4.3, 1.35, 4.2], true), M.cube([1.35, 4.3, 4.2], true),
-    ]).translate([...seat, 8]);
-    cap = cap.add(mount).subtract(cross);
-  }
+  const housingHeight = 8.4, pressTravel = 4, capBottom = housingHeight + pressTravel + 2;
+  let cap = capBody.extrude(2.6).translate([0, 0, capBottom]);
+  // A shallow rounded guide surrounds the top of the switch while the centered
+  // socket boss engages its yellow MX stem. The guide has clearance to travel.
+  const guideOuter = CS.square([17.4, 17.4], true).offset(0.8, 'Round', 2, 24);
+  const guideInner = CS.square([16.2, 16.2], true).offset(0.3, 'Round', 2, 24);
+  const plungerGuide = guideOuter.subtract(guideInner).extrude(1.4).translate([0, 0, capBottom - 1.3]);
+  const mount = M.cylinder(4.2, 3.1, 3.1, 32).translate([0, 0, capBottom - 4.1]);
+  const cross = M.union([
+    M.cube([4.3, 1.35, 4.4], true), M.cube([1.35, 4.3, 4.4], true),
+  ]).translate([0, 0, capBottom - 2.1]);
+  cap = cap.add(mount).add(plungerGuide).subtract(cross);
   const interior = outer.offset(-1.8);
-  let housing = outer.extrude(8.4).subtract(interior.extrude(8).translate([0, 0, 1.8]));
-  if (fits) {
-    const plate = body.extrude(1.3).translate([0, 0, 7.1]);
-    const socket = M.cube([14.2, 14.2, 5], true).translate([...seat, 8]);
-    housing = housing.add(plate).subtract(socket);
-  }
+  let housing = outer.extrude(housingHeight).subtract(interior.extrude(housingHeight).translate([0, 0, 1.8]));
+  // The switch station is a blind, filleted pocket: a closed floor supports the
+  // switch from below, a wider lower cavity clears its body/clips, and the thin
+  // upper ring keeps the nominal 14 mm MX opening without cutting through base.
+  const stationShape = switchStation.scale(centeredScale);
+  const station = stationShape.extrude(housingHeight);
+  const pocket = CS.square([14.8, 14.8], true).offset(0.35, 'Round', 2, 20)
+    .extrude(4.9).translate([0, 0, 2.2]);
+  const plateOpening = mxCutout.extrude(2).translate([0, 0, 6.8]);
+  housing = housing.add(station).subtract(M.union([pocket, plateOpening]));
   if (s.hang) {
     const angle = s.hangAngle * Math.PI / 180, dir = [Math.cos(angle), Math.sin(angle)];
     let rim = [0, 0], max = -Infinity;
@@ -228,7 +215,7 @@ export async function buildModel(raster, s) {
   const parts = [{ ...serialize(cap), id: 'cap', color: '#f4e7ce', group: 'cap' }];
   const allCap = [cap];
   for (const r of regions) {
-    const detail = r.shape.intersect(capBody).extrude(s.relief).translate([0, 0, 13]);
+    const detail = r.shape.intersect(capBody).extrude(s.relief).translate([0, 0, capBottom + 2.6]);
     if (detail.isEmpty()) continue;
     parts.push({ ...serialize(detail), id: r.id, color: r.color, group: 'cap' });
     allCap.push(detail);

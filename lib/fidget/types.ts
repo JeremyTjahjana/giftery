@@ -19,7 +19,7 @@ export type Settings = {
 export const initialSettings: Settings = {
   source: "text", text: "PRINT", font: "Giftery Sans", split: false,
   image: null, imageName: "", strip: true, colorCount: 2, shape: "border",
-  size: 56, border: 1.6, relief: 0.8, hang: false, hangAngle: 90, hole: 4,
+  size: 81, border: 4.8, relief: 0.8, hang: false, hangAngle: 90, hole: 4,
 };
 export type MeshData = { positions: Float32Array; indices: Uint32Array };
 export type Part = MeshData & { id: string; color: string; group: "cap" | "housing" };

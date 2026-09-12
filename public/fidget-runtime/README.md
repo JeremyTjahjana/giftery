@@ -13,7 +13,10 @@ When upgrading dependencies, refresh the corresponding files and license notices
 geometry.mjs, worker.mjs, and export.mjs are application code. Geometry uses
 millimeters with Z up. Colors are separate, non-overlapping relief volumes;
 STL export unions those volumes into one cap. A 3MF export retains colored parts.
-The MX plate opening is 14.2 mm and the stem socket is a 4.3 × 1.35 mm cross.
+The centered MX plate opening is nominally 14.0 × 14.0 mm. It opens into a
+14.8 mm filleted blind pocket with a closed floor at Z 2.2 mm; it does not pass
+through the housing base. The stem socket is a 4.3 × 1.35 mm cross, with 4 mm
+of cap travel clearance and a centered guide around the switch.
 These starting tolerances require physical print and switch-fit testing.
 
 Run geometry/export regressions with `node --test tests/fidget-geometry.test.mjs`.

@@ -6,7 +6,7 @@ import { buildModel } from '../public/fidget-runtime/geometry.mjs';
 import { exportModel } from '../public/fidget-runtime/export.mjs';
 globalThis.ImageTracer = Tracer;
 
-const settings = { source:'image',strip:true,colorCount:2,shape:'border',size:56,border:1.6,relief:.8,hang:false,hangAngle:90,hole:4 };
+const settings = { source:'image',strip:true,colorCount:2,shape:'border',size:81,border:4.8,relief:.8,hang:false,hangAngle:90,hole:4 };
 function raster(pixel, width=120,height=70) {
   const data=new Uint8ClampedArray(width*height*4);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)data.set(pixel(x,y),4*(y*width+x));
@@ -49,12 +49,15 @@ test('image retains enclosed white artwork and generates colored relief, not a b
   const m=await buildModel(logo,settings),art=m.parts.filter(p=>p.id.startsWith('art-'));
   assert.equal(art.length,2);assert(art.some(p=>p.color==='#ffffff'));assert(art.every(p=>volume(p)>1));
   assert(volume(m.cap)>volume(m.parts.find(p=>p.id==='cap'))+1);solid(m.cap,'logo cap');solid(m.housing,'logo housing');
-  const housingZ=intersections(m.housing,m.switchX+.1,m.switchY+.2),capZ=intersections(m.cap,m.switchX+.1,m.switchY+.2);
-  assert(Math.max(...housingZ)<2,'MX opening passes through housing plate');
-  assert(Math.min(...capZ)>10,'cross socket opens from underside of stem mount');
+  assert.deepEqual([m.switchX,m.switchY],[0,0],'switch and keycap stem stay centered');
+  const housingCenter=intersections(m.housing,0,0),insideCutout=intersections(m.housing,6.99,0),outsideCutout=intersections(m.housing,7.01,0),capZ=intersections(m.cap,.1,.2);
+  assert(Math.abs(Math.max(...housingCenter)-2.2)<.01,'blind pocket has a flat closed floor');
+  assert(Math.abs(Math.max(...insideCutout)-2.2)<.01,'14 mm opening ends at the closed pocket floor');
+  assert(Math.max(...outsideCutout)>8.3,'switch support ring begins immediately outside the 14 mm opening');
+  assert(Math.min(...capZ)>8.4,'stem and cap have clearance above the housing');
 });
 test('all six outlines yield valid bodies of the requested size',async()=>{
-  for(const shape of ['border','disk','square','hexagon','heart','pill']){const m=await buildModel(logo,{...settings,shape});assert(Math.abs(Math.max(m.width,m.depth)-56)<.015,shape);solid(m.cap,shape+' cap');solid(m.housing,shape+' housing');}
+  for(const shape of ['border','disk','square','hexagon','heart','pill']){const m=await buildModel(logo,{...settings,shape});assert(Math.abs(Math.max(m.width,m.depth)-81)<.015,shape);solid(m.cap,shape+' cap');solid(m.housing,shape+' housing');}
 });
 test('hang tab changes housing only and maintains a connected solid',async()=>{
   const a=await buildModel(logo,settings),b=await buildModel(logo,{...settings,hang:true}),c=await buildModel(logo,{...settings,hang:true,hole:7});
