@@ -27,10 +27,10 @@ The current interface uses Indonesian copy and IDR price formatting. It links to
 The following describes the current repository implementation, not a commitment that prototype features are available in production:
 
 - Two product types: Puzzle Keycap and Fidget Clicker.
-- Interactive customization previews, sample design details, a dashboard with sample designs and orders, account previews, and informational pages.
-- UI prototype only: authentication, persistent saving, backend order handling, and checkout are not connected. Editor changes live in React state.
+- Interactive customization previews, including a browser-local Fidget Clicker maker with outlined text, bundled/imported fonts, individual letter colors, PNG/JPG/WEBP/SVG color relief, six outline styles, size/border controls, optional hang tabs, and assembled/exploded/section views. Export supports colored 3MF, separate cap/housing STL files in a ZIP, PNG previews, and local JSON design save/load. Sample design details, dashboard, accounts, and informational pages remain prototypes.
+- Authentication, server persistence, backend order handling, and checkout are not connected. Editor changes live in React state; Fidget Clicker designs can be downloaded and reloaded as local JSON files.
 - Design codes, orders, and prices in `lib/demo.ts` are demonstration data. Demo codes cannot be used to order.
-- Three.js product models are presentation assets, not production printing files.
+- Three.js product models are presentation assets. The Fidget Clicker maker's generated STL files are test exports only: they need physical switch-fit and print validation before they can be treated as production printing files.
 
 Open decisions: production customization limits, design-code lifecycle, authentication requirements, final pricing, order validation and fulfillment rules, and product-specific accessibility requirements. Prototype behavior does not settle these decisions.
 

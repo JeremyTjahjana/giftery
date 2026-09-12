@@ -9,8 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "imagetracerjs": "^1.2.6",
     "lucide-react": "^1.43.0",
+    "manifold-3d": "^3.5.3",
     "next": "16.3.4",
+    "opentype.js": "^2.0.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "three": "^0.186.0"

@@ -12,10 +12,17 @@ import {
   Box,
 } from "lucide-react";
 import KeyScene from "./key-scene";
+import dynamic from "next/dynamic";
 import { DemoNotice, KeyArt, Eyebrow } from "./ui";
 import { designs, rupiah } from "@/lib/demo";
 
+const FidgetMaker = dynamic(() => import("./fidget-maker").then(module => module.FidgetMaker));
+
 export function EditorPreview({ puzzle }: { puzzle: boolean }) {
+  return puzzle ? <OriginalEditorPreview puzzle /> : <FidgetMaker />;
+}
+
+function OriginalEditorPreview({ puzzle }: { puzzle: boolean }) {
   const [word, setWord] = useState("GIFT");
   const [keyCount, setKeyCount] = useState(4);
   const [color, setColor] = useState("");
