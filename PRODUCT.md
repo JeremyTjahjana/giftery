@@ -27,7 +27,8 @@ The current interface uses Indonesian copy and IDR price formatting. It links to
 The following describes the current repository implementation, not a commitment that prototype features are available in production:
 
 - Two product types: Puzzle Keycap and Fidget Clicker.
-- Interactive customization previews, including a browser-local Fidget Clicker maker with outlined text, bundled/imported fonts, individual letter colors, PNG/JPG/WEBP/SVG color relief, six outline styles, size/border controls, optional hang tabs, and assembled/exploded/section views. Export supports colored 3MF, separate cap/housing STL files in a ZIP, PNG previews, and local JSON design save/load. Sample design details, dashboard, accounts, and informational pages remain prototypes.
+- Interactive customization previews, including a browser-local Fidget Clicker maker with outlined text, bundled/imported fonts, individual letter colors, PNG/JPG/WEBP/SVG flush color inlays, six outline styles, size/border controls, optional hang tabs, and assembled/exploded/section views. Export supports colored 3MF, separate cap/housing STL files in a ZIP, PNG previews, and local JSON design save/load. Sample design details, dashboard, accounts, and informational pages remain prototypes.
+- Both generators use a 256 × 256 mm Bambu Lab A1 preview plate, collapsed sections, and size presets. Puzzle Keycap generates 1–8 individual letter caps with centered MX references and a shared lower housing, with per-key colors, STL/3MF export, and local JSON save/load. All keys form one straight row on a connected lower housing; compact cap sizes are 18–22 mm with unchanged MX switch dimensions. Print fit remains subject to physical validation.
 - Authentication, server persistence, backend order handling, and checkout are not connected. Editor changes live in React state; Fidget Clicker designs can be downloaded and reloaded as local JSON files.
 - Design codes, orders, and prices in `lib/demo.ts` are demonstration data. Demo codes cannot be used to order.
 - Three.js product models are presentation assets. The Fidget Clicker maker's generated STL files are test exports only: they need physical switch-fit and print validation before they can be treated as production printing files.
@@ -55,3 +56,5 @@ Do not present demo reviews, sample orders, temporary prices, or rendered produc
 - Make personalization understandable to Indonesian gift buyers.
 - Keep the buyer's chosen design clear through the handoff to Shopee.
 - Distinguish working capabilities and real evidence from prototype examples.
+
+- Generator caps have flat top surfaces: artwork is inlaid, never raised above the cap. Image cap backgrounds use the dominant artwork color. Both editors offer eight filament color presets plus custom color and a holographic hover highlight. Compact sizes preserve MX dimensions and the minimum shell bezel.
