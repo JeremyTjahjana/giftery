@@ -17,6 +17,7 @@ import {
   CopyCode,
 } from "@/components/previews";
 import { designs, rupiah } from "@/lib/demo";
+import ProductVisual from "@/components/product-visual";
 const routes = [
   "generator",
   "generator/fidget-clicker",
@@ -108,7 +109,9 @@ export default async function Page({
           text="GifteryArt hadir untuk hadiah yang terasa lebih dekat, lebih personal, lebih kamu."
         />
         <div className="about-grid">
-          <KeyArt word="GIFT" variant="lavender" />
+          <div className="about-model" aria-label="Model 3D Puzzle Keycap GifteryArt">
+            <ProductVisual word="GIFT" />
+          </div>
           <div>
             <Eyebrow>DIBERI DENGAN HATI</Eyebrow>
             <h2>
@@ -132,14 +135,6 @@ export default async function Page({
               Kenali koleksi asli kami <ArrowUpRight size={16} />
             </a>
           </div>
-        </div>
-        <div className="content-placeholder">
-          <span>LEBIH DEKAT DENGAN GIFTERYART</span>
-          <h3>Produk asli. Detail yang bercerita.</h3>
-          <p>
-            Ruang untuk foto, video, dan cerita toko GifteryArt. Konten asli
-            akan ditambahkan di tahap berikutnya.
-          </p>
         </div>
       </>
     );
@@ -342,7 +337,7 @@ export default async function Page({
     );
   return (
     <>
-      <div className="container page-content">{content}</div>
+      <div className={`container page-content${path.startsWith("generator/") ? " studio-page" : ""}`}>{content}</div>
       {["generator", "tentang"].includes(path) && <ClosingCTA />}
     </>
   );

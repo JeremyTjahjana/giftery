@@ -28,8 +28,8 @@ export default function Home() {
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 id="hero-title">Bikin kecil.<span>Bikin spesial.</span></h1>
-            <p>Customize Fidget Clicker atau Puzzle Keycap milikmu, lihat hasilnya dalam 3D, lalu pesan lewat Shopee.</p>
+            <h1 id="hero-title">Produk 3D custom.<span>Harga tetap ramah.</span></h1>
+            <p>Pilih produk, atur huruf, warna, dan detailnya. Lihat preview 3D sebelum memesan, dengan hasil print rapi dan kualitas yang serius.</p>
             <div className={styles.heroActions}>
               <Link className={styles.primaryAction} href="/generator">Mulai mendesain <ArrowRight aria-hidden="true" /></Link>
               <Link className={styles.secondaryAction} href="#produk">Lihat produknya</Link>
@@ -52,8 +52,8 @@ export default function Home() {
 
       <section className={`container ${styles.products}`} id="produk">
         <div className={styles.sectionHeading}>
-          <h2>Dua produk kecil.<br />Banyak kemungkinan.</h2>
-          <p>Pilih bentuknya, lalu jadikan benar-benar milikmu.</p>
+          <h2>Pilih produk.<br />Buat versimu.</h2>
+          <p>Setiap desain dicetak 3D dengan detail rapi, material pilihan, dan harga yang mudah dijangkau.</p>
         </div>
         <div className={styles.productList}>
           <article className={`${styles.productStory} ${styles.clickerStory}`}>
@@ -64,7 +64,7 @@ export default function Home() {
             <div className={styles.productCopy}>
               <span className={styles.productIcon}><MousePointerClick aria-hidden="true" /></span>
               <h3>Fidget Clicker</h3>
-              <p>Satu tombol yang satisfying, dengan huruf dan warna pilihanmu. Cocok untuk teman, meja kerja, atau hadiah kecil tanpa alasan.</p>
+              <p>Clicker custom dengan huruf, warna, dan opsi desain yang bisa kamu atur sendiri. Dicetak 3D untuk hasil rapi dan nyaman digunakan.</p>
               <Link href="/generator/fidget-clicker">Customize clicker <ArrowUpRight aria-hidden="true" /></Link>
             </div>
           </article>
@@ -110,7 +110,7 @@ export default function Home() {
       </section>
 
       <section className={`container ${styles.closing}`}>
-        <div><h2>Sudah kebayang<br />mau bikin apa?</h2><p>Mainkan huruf dan warnanya. Lihat hasilmu langsung dalam 3D.</p></div>
+        <div><h2>Siap membuat<br />desainmu?</h2><p>Atur detailnya, lihat preview 3D, lalu lanjutkan ke pemesanan.</p></div>
         <Link href="/generator">Buka studio desain <ArrowUpRight aria-hidden="true" /></Link>
         <div className={styles.closingOrb} aria-hidden="true">G</div>
       </section>

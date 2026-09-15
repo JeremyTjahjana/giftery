@@ -43,7 +43,6 @@ export function FidgetMaker() {
   const [exporting,setExporting]=useState(false);
   const [fontAsset,setFontAsset]=useState<{name:string;data:string}|null>(null);
   const scene=useRef<SceneHandle>(null);
-  const maker=useRef<HTMLDivElement>(null);
   const upload=useRef<HTMLInputElement>(null), fontInput=useRef<HTMLInputElement>(null), designInput=useRef<HTMLInputElement>(null);
   const exportWorker=useRef<Worker|null>(null);
   const colorInputs=useRef<Record<string,HTMLDivElement|null>>({});
@@ -79,12 +78,6 @@ export function FidgetMaker() {
     return()=>{cancelled=true;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();};
   },[settings,key,empty]);
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
-  useEffect(()=>{
-    let previous=0;
-    const resize=()=>{const width=document.documentElement.clientWidth;if(maker.current&&width!==previous){maker.current.style.width=`${width}px`;maker.current.style.marginLeft=`calc(50% - ${width/2}px)`;previous=width;}};
-    const observer=new ResizeObserver(resize);observer.observe(document.documentElement);resize();return()=>observer.disconnect();
-  },[]);
-
   async function imageFile(file?:File) {
     if(!file)return;
     try {const image=await readArtwork(file);setColors({});setSettings(s=>({...s,source:"image",image,imageName:file.name}));setNotice("");}
@@ -137,7 +130,7 @@ export function FidgetMaker() {
   const artworkParts=empty?[]:model?.parts.filter(p=>p.id.startsWith("art-"))||[];
   const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)}/></div>;
 
-  return <div ref={maker} className={styles.maker}>
+  return <div className={styles.maker}>
     <section className={styles.workspace} aria-label="Preview clicker">
       <div className={styles.viewHeader}><span><i/> FIDGET CLICKER <span className={styles.small}>/ LIVE 3D</span></span><div className={styles.tools}><button title="Perkecil" aria-label="Perkecil" onClick={()=>scene.current?.zoom(1.18)}><Minus size={16}/></button><button title="Perbesar" aria-label="Perbesar" onClick={()=>scene.current?.zoom(.85)}><Plus size={16}/></button><button title="Reset kamera" aria-label="Reset kamera" onClick={()=>scene.current?.reset()}><RotateCcw size={16}/></button></div></div>
       <div className={styles.canvas}>

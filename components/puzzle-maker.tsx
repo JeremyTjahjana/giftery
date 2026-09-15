@@ -13,8 +13,9 @@ function Section({number,title,children}:{number:string;title:string;children:Re
   return <details className={styles.step}><summary><span>{number}</span><h2>{title}</h2><ChevronDown size={16}/></summary><div className={styles.stepContent}>{children}</div></details>;
 }
 const defaultView:ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
+const puzzleSizes = [[30,"Kecil"],[35,"Sedang"],[40,"Besar"]] as const;
 export function PuzzleMaker(){
-  const [word,setWord]=useState("GIFT"),[font,setFont]=useState(fonts[0]),[size,setSize]=useState(26);
+  const [word,setWord]=useState("GIFT"),[font,setFont]=useState(fonts[0]),[size,setSize]=useState(30);
   const [bodyStyles,setBodyStyles]=useState<("smooth"|"bubbly")[]>(Array(8).fill("smooth"));
   const [colorTarget,setColorTarget]=useState("key-0-cap");
   const [colors,setColors]=useState<Record<string,string>>({}),[selected,setSelected]=useState(0);
@@ -61,7 +62,7 @@ export function PuzzleMaker(){
     try{
       if(file.size>100000)throw new Error();
       const d=JSON.parse(await file.text());
-      if(d.version!==1||d.type!=="puzzle"||typeof d.word!=="string"||!/^[A-Z0-9]{1,8}$/.test(d.word)||!fonts.includes(d.font)||![26,30,34].includes(d.size))throw new Error();
+      if(d.version!==1||d.type!=="puzzle"||typeof d.word!=="string"||!/^[A-Z0-9]{1,8}$/.test(d.word)||!fonts.includes(d.font)||!puzzleSizes.some(([value])=>value===d.size))throw new Error();
       if(d.bodyStyle!==undefined&&!["smooth","bubbly"].includes(d.bodyStyle))throw new Error();
       const palette:Record<string,string>={};
       for(const [id,color] of Object.entries(d.colors||{}))if(/^(housing|key-[0-7]-(cap|art-0))$/.test(id)&&typeof color==="string"&&/^#[a-f0-9]{6}$/i.test(color))palette[id]=color;
@@ -89,13 +90,9 @@ export function PuzzleMaker(){
         <div className={styles.fontGrid}>{fonts.map(f=><button key={f} aria-pressed={font===f} onClick={()=>setFont(f)} style={{fontFamily:`"${f}"`}}><strong>Aa</strong><span>{f.replace("Giftery ","")}</span></button>)}</div>
       </Section>
       <Section number="02" title="Ukuran & casing">
-        <div className={styles.tabs}>{([[26,"Kecil"],[30,"Sedang"],[34,"Besar"]] as const).map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
-        <p className={styles.label}>Bentuk casing per huruf <span>Tombol {selected+1}</span></p>
+        <div className={styles.tabs}>{puzzleSizes.map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
         <div className={styles.tabs}>{Array.from(word).map((letter,i)=><button key={i} aria-label={`Casing tombol ${i+1}: ${letter}`} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{letter}<small> {i+1}</small></button>)}</div>
         <div className={styles.tabs}>{([['smooth','Smooth'],['bubbly','Bubbly']] as const).map(([value,label])=><button key={value} aria-pressed={bodyStyle===value} onClick={()=>setBodyStyles(previous=>previous.map((style,i)=>i===selected?value:style))}>{label}</button>)}</div>
-        <p className={styles.hint}>{bodyStyle==='smooth'?'Sisi casing halus.':'Sisi casing bergelombang.'}</p>
-        {model&&<p className={styles.hint}>Housing per tombol ± {model.width.toFixed(1)} × {model.width.toFixed(1)} × {model.fit.housingHeight.toFixed(1)} mm · Permukaan cap {model.bodyLongest.toFixed(1)} × {model.bodyLongest.toFixed(1)} mm.</p>}
-        <p className={styles.hint}>Permukaan rata. Ukuran akhir terlihat di preview.</p>
       </Section>
       <Section number="03" title="Warna tombol">
         <div ref={colorSection} className={styles.shapes}>{Array.from(word).map((letter,i)=><button key={i} aria-pressed={selected===i} onClick={()=>{setSelected(i);setColorTarget(`key-${i}-cap`);}}><span>{letter}</span>Tombol {i+1}</button>)}</div>
@@ -118,7 +115,7 @@ export function PuzzleMaker(){
         <p className={styles.hint}>Cap terpisah, satu casing bersama. Uji cetak untuk memastikan kecocokan switch.</p>
       </Section>
       {notice&&<p role="status" className={styles.warning}>{notice}</p>}
-      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles(Array(8).fill("smooth"));setWord("GIFT");setFont(fonts[0]);setSize(26);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>
+      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles(Array(8).fill("smooth"));setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>
     </aside>
     <input ref={designInput} type="file" accept=".json" hidden onChange={e=>{void loadDesign(e.target.files?.[0]);e.target.value="";}}/>
   </div>;

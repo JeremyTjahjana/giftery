@@ -12,7 +12,9 @@ export async function buildPuzzle(rasters,settings) {
   if(settings.bodyStyle && !['smooth','bubbly'].includes(settings.bodyStyle))throw new Error('Bentuk casing tidak valid.');
   if(settings.bodyStyles && (!Array.isArray(settings.bodyStyles)||settings.bodyStyles.length>8||settings.bodyStyles.some(s=>!['smooth','bubbly'].includes(s))))throw new Error('Bentuk casing per huruf tidak valid.');
   const models=[];
-  for(const raster of rasters) models.push(await buildModel(raster,{...settings,size:Math.min(22,Math.max(18,settings.size-8)),compactModule:true,shellBorder:3,shape:'square',hang:false}));
+  // The MX switch envelope stays fixed. Only the cap and outer casing scale;
+  // 26 mm is the smallest compact body that still protects the switch seat.
+  for(const raster of rasters) models.push(await buildModel(raster,{...settings,size:Math.min(36,Math.max(26,settings.size-4)),compactModule:true,shellBorder:3,shape:'square',hang:false}));
   const lib=await Module();lib.setup();
   const solid=mesh=>new lib.Manifold(new lib.Mesh({numProp:3,vertProperties:mesh.positions,triVerts:mesh.indices}));
   const serialize=finalMesh;

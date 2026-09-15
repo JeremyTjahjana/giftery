@@ -1,11 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
 
 const KeyScene = dynamic(() => import("./key-scene"), { ssr: false });
 
-/** Mount product geometry only while its editorial spread is near the viewport. */
+/** Keep the live product preview dependable on both desktop and mobile. */
 export default function ProductVisual({
   word,
   single = false,
@@ -13,22 +12,9 @@ export default function ProductVisual({
   word: string;
   single?: boolean;
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!host.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "180px" },
-    );
-    observer.observe(host.current);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <div className="product-model" ref={host}>
-      {visible ? (
-        <KeyScene word={word} single={single} display />
-      ) : null}
+    <div className="product-model">
+      <KeyScene word={word} single={single} display />
     </div>
   );
 }
