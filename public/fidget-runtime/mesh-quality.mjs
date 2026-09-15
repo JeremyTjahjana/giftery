@@ -5,8 +5,8 @@ export function validateMesh(mesh) {
   if(!p||!ix||p.length%3||ix.length%3||ix.length<12)fail('mesh kosong atau format segitiga');
   if(!Array.from(p).every(Number.isFinite))fail('koordinat non-finite');
   const edges=new Map(),faces=new Set(),adj=new Map(),vertexFaces=new Map();let volume=0;
-  const coordinates=new Set();
-  for(let i=0;i<p.length;i+=3){const key=`${p[i]},${p[i+1]},${p[i+2]}`;if(coordinates.has(key))fail('vertex berimpit belum dilas');coordinates.add(key);}
+  // Separate manifold fans may share a position (e.g. image islands touching
+  // at one point). Their vertex identities must remain distinct.
   for(let i=0;i<ix.length;i+=3){
     const ids=[ix[i],ix[i+1],ix[i+2]];
     if(ids.some(n=>!Number.isInteger(n)||n<0||n>=p.length/3))fail('indeks vertex');
@@ -14,7 +14,7 @@ export function validateMesh(mesh) {
     const u=[p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]],v=[p[c]-p[a],p[c+1]-p[a+1],p[c+2]-p[a+2]];
     const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     if(Math.hypot(...normal)<=1e-12)fail('segitiga tanpa luas');
-    const face=ids.slice().sort((a,b)=>a-b).join(',');if(faces.has(face))fail('face duplikat');faces.add(face);
+    const face=ids.map(id=>`${p[id*3]},${p[id*3+1]},${p[id*3+2]}`).sort().join(';');if(faces.has(face))fail('face duplikat');faces.add(face);
     const signed=(p[a]*normal[0]+p[a+1]*normal[1]+p[a+2]*normal[2])/6;volume+=signed;
     adj.set(i/3,{neighbors:[],volume:signed});
     for(const id of ids){const incident=vertexFaces.get(id)||new Set();incident.add(i/3);vertexFaces.set(id,incident);}
@@ -61,6 +61,40 @@ export function sanitizeMesh(mesh){
     if(faces.has(key))continue;faces.add(key);triangles.push(...ids);
   }
   const used=new Map(),positions=[],indices=triangles.map(id=>{if(!used.has(id)){used.set(id,positions.length/3);positions.push(...vertices.slice(id*3,id*3+3));}return used.get(id);});
+  // Exact welding can join otherwise separate closed surfaces at a single
+  // point. Split disconnected face fans again; never move artwork coordinates
+  // or close holes. Shared-edge/non-manifold defects still fail validation.
+  const incident=new Map(),edges=new Map();
+  for(let f=0;f<indices.length;f+=3){
+    for(let k=0;k<3;k++){
+      const a=indices[f+k],b=indices[f+(k+1)%3];
+      if(!incident.has(a))incident.set(a,new Set());incident.get(a).add(f);
+      const key=a<b?`${a},${b}`:`${b},${a}`;
+      if(!edges.has(key))edges.set(key,[]);edges.get(key).push(f);
+    }
+  }
+  const neighbors=new Map();
+  for(const [key,faces] of edges){
+    if(faces.length!==2)fail('permukaan terbuka / non-manifold / winding');
+    for(const vertex of key.split(',').map(Number)){
+      if(!neighbors.has(vertex))neighbors.set(vertex,new Map());
+      const links=neighbors.get(vertex);
+      for(const [a,b] of [faces,[faces[1],faces[0]]]){
+        if(!links.has(a))links.set(a,[]);links.get(a).push(b);
+      }
+    }
+  }
+  for(const [vertex,faces] of incident){
+    const seen=new Set();let first=true;
+    for(const start of faces){
+      if(seen.has(start))continue;
+      const fan=[],queue=[start];
+      while(queue.length){const f=queue.pop();if(seen.has(f))continue;seen.add(f);fan.push(f);queue.push(...neighbors.get(vertex)?.get(f)||[]);}
+      if(first){first=false;continue;}
+      const replacement=positions.length/3;positions.push(...positions.slice(vertex*3,vertex*3+3));
+      for(const f of fan)for(let k=0;k<3;k++)if(indices[f+k]===vertex)indices[f+k]=replacement;
+    }
+  }
   const result={positions:new Float32Array(positions),indices:new Uint32Array(indices)};
   validateMesh(result);return result;
 }

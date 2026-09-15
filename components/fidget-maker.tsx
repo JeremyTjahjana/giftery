@@ -144,17 +144,17 @@ export function FidgetMaker() {
         <FidgetScene ref={scene} model={empty?null:model} colors={colors} view={view} onPick={pickColor}/>
         <div className={styles.viewTabs}>{([['together','Dirakit'],['apart','Terpisah'],['slice','Potongan']] as const).map(([id,label])=><button key={id} aria-pressed={view.mode===id} onClick={()=>setPreview("mode",id)}>{label}</button>)}</div>
         {(busy||error||empty)&&<div className={`${styles.status} ${error?styles.error:""}`} role={error?"alert":"status"}>{busy?<><LoaderCircle size={17} className={styles.spin}/>Membentuk clicker…</>:error|| (settings.source==="image"?"Unggah artwork untuk mulai.":"Ketik kata atau nama untuk mulai.")}</div>}
-        <div className={styles.canvasFooter}><span>Geser untuk memutar · Scroll untuk zoom<br/>Klik model untuk mengedit warna<br/>Bambu Lab A1 · 256 × 256 mm</span><span>{model&&!empty?`${model.width.toFixed(1)} × ${model.depth.toFixed(1)} mm`:"Satuan milimeter"}</span></div>
+        <div className={styles.canvasFooter}><span>Geser untuk memutar · Scroll untuk zoom</span><span>{model&&!empty?`${model.width.toFixed(1)} × ${model.depth.toFixed(1)} mm`:"Satuan milimeter"}</span></div>
       </div>
       <div className={styles.workspaceFoot}><span>{ready?<Check size={14}/>:<span className={styles.dot}/>} {ready?"Preview siap":"Preview diperbarui otomatis"}</span><span>Bambu Lab A1 · 256 × 256 mm</span></div>
     </section>
     <aside className={styles.panel}>
-      <header className={styles.intro}><p>CLICKER MAKER</p><h1>Bentuk kecilmu,<br/>{" "}jadi nyata.</h1><span>Dari kata atau gambar, jadi clicker buatan kamu.</span></header>
+      <header className={styles.intro}><p>CLICKER MAKER</p><h1>Fidget Clicker</h1><span>Kreasikan kata atau gambar kamu.</span></header>
       <Step number="01" title="Artwork">
         <div className={styles.tabs}><button aria-pressed={settings.source==="text"} onClick={()=>{set("source","text");setColors({});}}><Type size={16}/>Teks</button><button aria-pressed={settings.source==="image"} onClick={()=>{set("source","image");setColors({});}}><ImagePlus size={16}/>Gambar</button></div>
         {settings.source==="text"?<>
           <label className={styles.textLabel}>Kata atau nama <span>{settings.text.length}/40</span><input aria-label="Kata atau nama" value={settings.text} maxLength={40} onChange={e=>set("text",e.target.value)} placeholder="PRINT"/></label>
-          <Toggle label="Warna setiap huruf secara terpisah" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>
+          <Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>
           <label className={styles.selectLabel}>Font<select aria-label="Font" value={settings.font} onChange={e=>set("font",e.target.value)}>{[...fonts,...(fontAsset?[fontAsset.name]:[])].map(font=><option key={font} value={font}>{font}</option>)}</select></label>
           <div className={styles.fontGrid}>{fonts.slice(0,4).map(font=><button key={font} style={{fontFamily:`"${font}"`}} aria-pressed={settings.font===font} onClick={()=>set("font",font)}><strong>Aa</strong><span>{font}</span></button>)}</div>
           <button className={styles.linkButton} onClick={()=>fontInput.current?.click()}><Upload size={14}/>Impor font sendiri <span>TTF / OTF / WOFF</span></button>
@@ -162,20 +162,20 @@ export function FidgetMaker() {
           <button className={styles.upload} onClick={()=>upload.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void imageFile(e.dataTransfer.files[0]);}}>
             {settings.image?<Image src={settings.image} alt="Artwork yang diunggah" width={120} height={90} unoptimized/>:<ImagePlus size={28}/>}<strong>{settings.imageName||"Pilih atau tarik gambar ke sini"}</strong><span>PNG, JPG, WEBP, SVG · maks. 5 MB</span>
           </button>
-          <Toggle label="Hapus latar putih di luar artwork" checked={settings.strip} onChange={v=>set("strip",v)}/>
-          <p className={styles.hint}>Logo atau ilustrasi dengan warna solid memberikan detail terbaik. Warna gambar mengisi permukaan rata cap; warna utama menjadi warna dasar keycap.</p>
+          <Toggle label="Hapus latar putih" checked={settings.strip} onChange={v=>set("strip",v)}/>
+          <p className={styles.hint}>Warna utama gambar mengisi keycap.</p>
         </>}
       </Step>
       <Step number="02" title="Colors">
         {settings.source==="image"?<Range label="Jumlah warna artwork" value={settings.colorCount} min={2} max={8} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna artwork <span>{artworkParts.length} warna</span></p>}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Artwork ${i+1}`,part.color))}</div>
-        <p className={styles.hint}>Klik warna pada model 3D untuk mengubahnya. Bagian artwork dengan warna sama ikut berubah.</p>
+        <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
         <div className={styles.colors}>{colorControl("cap","Keycap",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Housing","#263147")}</div>
       </Step>
       <Step number="03" title="Outline & Size">
         <div className={styles.shapes}>{shapes.map(shape=><button key={shape.id} aria-pressed={settings.shape===shape.id} onClick={()=>set("shape",shape.id)}><span>{shape.symbol}</span>{shape.label}</button>)}</div>
         <div className={styles.tabs}>{([[48,"Kecil"],[64,"Sedang"],[81,"Besar"]] as const).map(([size,label])=><button key={size} aria-pressed={settings.size===size} onClick={()=>setSettings(s=>({...s,size,border:5,shellBorder:5,relief:.8}))}>{label}</button>)}</div>
-        <p className={styles.hint}>Permukaan atas rata, tanpa artwork timbul. Ukuran menyesuaikan artwork dan ruang switch. Bingkai minimum 5 mm; dimensi akhir terlihat di preview.</p>
+        <p className={styles.hint}>Bingkai min. 5 mm. Ukuran akhir terlihat di preview.</p>
       </Step>
       <Step number="04" title="Hang Tab">
         <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>set("hang",v)}/>
@@ -188,7 +188,7 @@ export function FidgetMaker() {
 
         {view.mode==="slice"&&<Range label="Posisi potongan" value={view.slice} min={0} max={100} unit="%" onChange={v=>setPreview("slice",v)}/>}
         <Toggle label="Tampilkan referensi switch MX" checked={view.switch} onChange={v=>setPreview("switch",v)}/>
-        {view.switch&&<p className={styles.hint}>Gunakan tampilan Terpisah atau Potongan untuk memeriksa switch. Cap dan casing tetap solid.</p>}
+        {view.switch&&<p className={styles.hint}>Periksa switch di tampilan Terpisah atau Potongan.</p>}
         <Toggle label="Tampilkan grid" checked={view.grid} onChange={v=>setPreview("grid",v)}/>
       </Step>
       <Step number="06" title="Export">
@@ -196,8 +196,8 @@ export function FidgetMaker() {
         {model?.warnings.map(w=><p key={w} className={styles.warning}>{w}</p>)}
         <button className={styles.primary} disabled={!ready||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
         <div className={styles.exportRow}><button disabled={!ready||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Preview PNG</button></div>
-        <p className={styles.hint}>3MF menyimpan bagian dan warna artwork; cocokkan filamennya di slicer. STL berisi cap dan housing terpisah. Referensi switch tidak ikut diekspor.</p>
-        <p className={styles.hint}>Uji cetak diperlukan untuk memastikan toleransi stem dan kecocokan switch MX.</p>
+        <p className={styles.hint}>3MF berwarna · STL cap & casing terpisah. Switch tidak ikut diekspor.</p>
+        <p className={styles.hint}>Uji cetak untuk memastikan kecocokan switch.</p>
         <div className={styles.saveRow}><button onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button onClick={()=>designInput.current?.click()}>Muat desain</button></div>
       </Step>
       {notice&&<div className={styles.notice} role="status">{notice}<button aria-label="Tutup pesan" onClick={()=>setNotice("")}>×</button></div>}

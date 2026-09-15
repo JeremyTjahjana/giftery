@@ -93,7 +93,7 @@ test('casing bezel has a hard 5 mm minimum and larger values never shrink the to
 });
 test('image retains enclosed white artwork as flush inlays with a matching primary-color cap',async()=>{
   const m=await buildModel(logo,settings),art=m.parts.filter(p=>p.id.startsWith('art-'));
-  assert.equal(art.length,2);assert(art.some(p=>p.color==='#ffffff'));assert(art.every(p=>volume(p)>1));
+  assert.equal(art.length,1);assert.equal(new Set(m.parts.filter(p=>p.group==='cap').map(p=>p.color)).size,2);assert(art.some(p=>p.color==='#ffffff'));assert(art.every(p=>volume(p)>1));
   assert(volume(m.cap)>volume(m.parts.find(p=>p.id==='cap'))+1);solid(m.cap,'logo cap');solid(m.housing,'logo housing');
   assert.deepEqual([m.switchX,m.switchY],[0,0],'switch and keycap stem stay centered');
   const housingCenter=intersections(m.housing,0,0),insideCutout=intersections(m.housing,6.99,0),outsideCutout=intersections(m.housing,7.01,0),capZ=intersections(m.cap,.1,.2);
@@ -291,4 +291,31 @@ test('keycap skirt clears the reference switch housing and lower socket througho
       assert(skirt.translate([0,0,-travel]).intersect(physical).volume()<.01,'skirt clears physical switch housing');
     }
   }
+});
+
+test('point-touching artwork surfaces retain manifold vertex fans through sanitation and export',async()=>{
+  const {finalMesh,sanitizeMesh,validateMesh}=await import('../public/fidget-runtime/mesh-quality.mjs');
+  const Module=(await import('../public/fidget-runtime/manifold.js')).default;
+  const lib=await Module();lib.setup();const M=lib.Manifold;
+  // Reproduces the upload failure: the kernel has a valid solid, but global
+  // position welding used to pinch two closed vertex fans into one vertex.
+  const shape=M.cube([1,1,1]).add(M.cube([1,1,1]).translate([1,1,1]));
+  assert.equal(shape.status(),'NoError');
+  const cap=finalMesh(shape),report=validateMesh(cap);
+  assert.equal(report.components,2);assert(Math.abs(report.volume-2)<1e-7);
+  assert.deepEqual(sanitizeMesh(cap),cap,'repair remains stable after another export sanitation');
+  assert.equal(new Set(Array.from({length:cap.positions.length/3},(_,i)=>Array.from(cap.positions.slice(i*3,i*3+3)).join(','))).size,cap.positions.length/3-1,'shared position keeps separate vertex identities');
+  const housing=finalMesh(M.cube([2,2,1]).translate([0,0,-2]));
+  const model={cap,housing,parts:[{...cap,id:'cap',group:'cap',color:'#3366ff'},{...housing,id:'housing',group:'housing',color:'#ffffff'}]};
+  for(const format of ['stl','3mf'])assert(exportModel(model,{},format).length>0);
+  const stl=unzipSync(exportModel(model,{},'stl'))['cap.stl'];
+  const view=new DataView(stl.buffer,stl.byteOffset,stl.byteLength),vertices=[],triangles=[];
+  for(let i=0;i<view.getUint32(80,true);i++){
+    for(let j=0;j<9;j++)vertices.push(view.getFloat32(84+i*50+12+j*4,true));
+    triangles.push(i*3,i*3+1,i*3+2);
+  }
+  const roundtrip=sanitizeMesh({positions:new Float32Array(vertices),indices:new Uint32Array(triangles)});
+  assert.equal(validateMesh(roundtrip).components,2,'STL triangle soup restores separate manifold fans');
+  assert.throws(()=>validateMesh({...cap,indices:cap.indices.slice(3)}),/Mesh tidak valid/,'open surfaces are still rejected');
+  assert.throws(()=>finalMesh(M.cube([1,1,1]).add(M.cube([1,1,1]).translate([1,1,0]))),/Mesh tidak valid/,'ambiguous shared edges are not silently repaired');
 });

@@ -315,13 +315,22 @@ export async function buildModel(raster, s) {
   const capColor = s.source === 'image' ? regions.reduce((a,b)=>a.shape.area()>b.shape.area()?a:b).color : '#f4e7ce';
   const parts = [];
   const allCap = [cap];
+  const inlayCutters = [];
   const inlayDepth = Math.min(0.8, capHeight / 3);
   for (const r of regions) {
+    // The image's primary material already is the cap. Only contrasting colors
+    // need inlays; carving the primary color back out creates redundant seams.
+    if (s.source === 'image' && r.color === capColor) continue;
     const detail = r.shape.intersect(shapedCap.top).extrude(inlayDepth).translate([0, 0, capBottom + capHeight - inlayDepth]).intersect(allCap[0]);
     if (detail.isEmpty()) continue;
-    cap = cap.subtract(detail);
+    // Cut through the top, rather than subtracting a clipped, coplanar detail.
+    // Coincident top faces otherwise leave microscopic sealed slivers after
+    // CSG/Float32 conversion, particularly on traced image boundaries.
+    inlayCutters.push(r.shape.intersect(shapedCap.top).extrude(inlayDepth + .1)
+      .translate([0, 0, capBottom + capHeight - inlayDepth]));
     parts.push({ ...serialize(detail), id: r.id, color: r.color, group: 'cap' });
   }
+  if (inlayCutters.length) cap = cap.subtract(M.union(inlayCutters));
   parts.unshift({ ...serialize(cap), id: 'cap', color: capColor, group: 'cap' });
   parts.push({ ...serialize(housing), id: 'housing', color: '#263147', group: 'housing' });
   const hb = housing.boundingBox();
