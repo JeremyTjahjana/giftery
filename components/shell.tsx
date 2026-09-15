@@ -15,7 +15,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [products, setProducts] = useState(false);
   return (
-    <header className="site-header">
+    <header className={path === "/" ? "site-header home-header" : "site-header"}>
       <div className="nav-wrap">
         <Link className="brand" href="/" onClick={() => setOpen(false)}>
           <span className="brand-icon">

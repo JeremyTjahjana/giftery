@@ -28,11 +28,7 @@ export default function ProductVisual({
     <div className="product-model" ref={host}>
       {visible ? (
         <KeyScene word={word} single={single} display />
-      ) : (
-        <span className="product-model-loading" aria-hidden="true">
-          {word}
-        </span>
-      )}
+      ) : null}
     </div>
   );
 }

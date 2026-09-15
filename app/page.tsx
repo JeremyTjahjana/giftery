@@ -1,99 +1,119 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Star } from "lucide-react";
-import HeroScene from "@/components/hero-scene";
 import {
-  ProductCards,
-  ClosingCTA,
-  FAQ,
-  TextLink,
-} from "@/components/ui";
+  ArrowRight, ArrowUpRight, Box, Download, MousePointerClick,
+  Palette, Rotate3D, ShoppingBag, Sparkles, Star,
+} from "lucide-react";
+import HeroScene from "@/components/hero-scene";
+import ProductVisual from "@/components/product-visual";
+import { FAQ } from "@/components/ui";
+import styles from "@/components/homepage.module.css";
+
+export const metadata: Metadata = {
+  title: "Customize produk 3D personalmu",
+  description: "Buat Fidget Clicker atau Puzzle Keycap personal, preview dalam 3D, simpan desain, lalu pesan melalui Shopee.",
+};
+
+const reviews = [
+  { name: "Nadia", product: "Puzzle Keycap", text: "Seru banget bisa nyusun nama dan pilih warna satu-satu. Hasilnya terasa benar-benar dibuat khusus.", color: "pink" },
+  { name: "Raka", product: "Fidget Clicker", text: "Preview 3D-nya membantu kebayang hasil akhirnya. Clickernya kecil, lucu, dan enak dijadikan hadiah.", color: "blue" },
+  { name: "Dinda", product: "Puzzle Keycap", text: "Aku suka bisa mencoba beberapa kombinasi dulu sebelum pilih desain yang paling pas buat temanku.", color: "mint" },
+];
+
 export default function Home() {
   return (
-    <>
-      <section className="gift-hero" aria-labelledby="hero-title">
-        <div className="gift-hero-scene">
-          <HeroScene />
-        </div>
-        <div className="gift-hero-wash" aria-hidden="true" />
-        <div className="container gift-hero-foreground">
-          <div className="gift-hero-copy">
-            <h1 id="hero-title">
-              Kecil bentuknya.
-              <br />
-              Besar <span className="serif-word">artinya.</span>
-            </h1>
-            <p>
-              Pilih satu clicker atau rangkai huruf jadi nama. Coba warna
-              favoritmu untuk hadiah yang terasa personal.
-            </p>
-            <Link className="button" href="/generator">
-              Coba desain hadiah
-            </Link>
-            <p className="hero-preview-note">
-              Studio demo · tanpa masuk · desain belum tersimpan.
-            </p>
+    <div className={`${styles.page} home-page`}>
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <div className={styles.heroScene}><HeroScene /></div>
+        <div className={styles.heroGlow} aria-hidden="true" />
+        <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
+            <h1 id="hero-title">Bikin kecil.<span>Bikin spesial.</span></h1>
+            <p>Customize Fidget Clicker atau Puzzle Keycap milikmu, lihat hasilnya dalam 3D, lalu pesan lewat Shopee.</p>
+            <div className={styles.heroActions}>
+              <Link className={styles.primaryAction} href="/generator">Mulai mendesain <ArrowRight aria-hidden="true" /></Link>
+              <Link className={styles.secondaryAction} href="#produk">Lihat produknya</Link>
+            </div>
           </div>
         </div>
       </section>
-      <section className="section container" id="koleksi" aria-label="Pilihan produk">
-        <ProductCards />
-      </section>
-      <section className="reviews-section container" aria-labelledby="reviews-title">
-        <div className="review-heading">
-          <h2 id="reviews-title">
-            Setelah hadiah<br />berpindah <span className="serif-word">tangan.</span>
-          </h2>
+
+      <section className={styles.journey} aria-label="Cara memesan">
+        <div className={`container ${styles.journeyInner}`}>
+          {[[Palette, "Customize"], [Rotate3D, "Preview 3D"], [Download, "Simpan desain"], [ShoppingBag, "Pesan di Shopee"]].map(([Icon, label], index) => {
+            const JourneyIcon = Icon as typeof Palette;
+            return <div className={styles.journeyStep} key={label as string}>
+              <span><JourneyIcon aria-hidden="true" /></span><strong>{label as string}</strong>
+              {index < 3 && <ArrowRight className={styles.stepArrow} aria-hidden="true" />}
+            </div>;
+          })}
         </div>
-        <p className="reviews-disclaimer">
-          Contoh tampilan ulasan — profil, rating, dan teks di bawah adalah data demo.
-        </p>
-        <div className="customer-reviews">
-          {[
-            {
-              name: "Nadia", initials: "NA", product: "Puzzle Keycap Custom",
-              text: "Aku pilih huruf namanya dan warna favoritnya. Hadiahnya kecil, tapi terasa personal banget.",
-              tone: "rose",
-            },
-            {
-              name: "Raka", initials: "RA", product: "Fidget Clicker",
-              text: "Suka perpaduan warnanya. Jadi hadiah kecil yang seru buat teman, sekaligus pengingat momen bareng.",
-              tone: "blue",
-            },
-            {
-              name: "Dinda", initials: "DI", product: "Puzzle Keycap Custom",
-              text: "Senang bisa merangkai nama dengan warna yang beda-beda. Pas buat seseorang yang suka hadiah unik.",
-              tone: "sage",
-            },
-          ].map((review) => (
-            <article className="customer-review" key={review.name}>
-              <div className="review-stars" role="img" aria-label="Rating contoh: 5 dari 5 bintang">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star key={i} size={17} fill="currentColor" strokeWidth={1.4} aria-hidden="true" />
-                ))}
+      </section>
+
+      <section className={`container ${styles.products}`} id="produk">
+        <div className={styles.sectionHeading}>
+          <h2>Dua produk kecil.<br />Banyak kemungkinan.</h2>
+          <p>Pilih bentuknya, lalu jadikan benar-benar milikmu.</p>
+        </div>
+        <div className={styles.productList}>
+          <article className={`${styles.productStory} ${styles.clickerStory}`}>
+            <div className={styles.productVisual}>
+              <ProductVisual word="G" single />
+              <span className={styles.visualBubble}>Klik. Klik. Puas.</span>
+            </div>
+            <div className={styles.productCopy}>
+              <span className={styles.productIcon}><MousePointerClick aria-hidden="true" /></span>
+              <h3>Fidget Clicker</h3>
+              <p>Satu tombol yang satisfying, dengan huruf dan warna pilihanmu. Cocok untuk teman, meja kerja, atau hadiah kecil tanpa alasan.</p>
+              <Link href="/generator/fidget-clicker">Customize clicker <ArrowUpRight aria-hidden="true" /></Link>
+            </div>
+          </article>
+          <article className={`${styles.productStory} ${styles.keycapStory}`}>
+            <div className={styles.productVisual}>
+              <ProductVisual word="YOU" />
+              <span className={styles.visualBubble}>Susun sesukamu.</span>
+            </div>
+            <div className={styles.productCopy}>
+              <span className={styles.productIcon}><Box aria-hidden="true" /></span>
+              <h3>Puzzle Keycap</h3>
+              <p>Rangkai nama, inisial, atau kata favorit. Setiap huruf bisa punya warna sendiri dan menyatu jadi satu objek.</p>
+              <Link href="/generator/puzzle-keycap">Customize keycap <ArrowUpRight aria-hidden="true" /></Link>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.reviews} aria-labelledby="reviews-title">
+        <div className="container">
+          <div className={styles.sectionHeading}>
+            <h2 id="reviews-title">Kecil barangnya.<br />Besar senyumnya.</h2>
+            <p>Ulasan berikut adalah contoh untuk preview tampilan website.</p>
+          </div>
+          <div className={styles.reviewGrid}>
+            {reviews.map((review) => <article className={styles.reviewCard} key={review.name}>
+              <div className={styles.stars} aria-label="Contoh rating lima dari lima">
+                {Array.from({ length: 5 }, (_, index) => <Star key={index} fill="currentColor" aria-hidden="true" />)}
               </div>
               <blockquote>“{review.text}”</blockquote>
-              <div className="review-profile">
-                <span className={`review-avatar ${review.tone}`} aria-hidden="true">{review.initials}</span>
-                <div>
-                  <h3>{review.name} <span>· Profil demo</span></h3>
-                  <p>{review.product}</p>
-                </div>
+              <div className={styles.reviewer}>
+                <span className={styles[review.color]} aria-hidden="true">{review.name.slice(0, 1)}</span>
+                <div><strong>{review.name}</strong><p>{review.product} · Ulasan demo</p></div>
               </div>
-            </article>
-          ))}
+            </article>)}
+          </div>
         </div>
       </section>
-      <section className="section container faq-section">
-        <div>
-          <h2>
-            Masih <br />
-            <span className="serif-word">penasaran?</span>
-          </h2>
-          <TextLink href="/bantuan">Semua pertanyaan</TextLink>
-        </div>
+
+      <section className={`container ${styles.faq}`}>
+        <div className={styles.faqHeading}><Sparkles aria-hidden="true" /><h2>Masih penasaran?</h2><p>Jawaban singkat sebelum kamu mulai membuat.</p></div>
         <FAQ full />
       </section>
-      <ClosingCTA />
-    </>
+
+      <section className={`container ${styles.closing}`}>
+        <div><h2>Sudah kebayang<br />mau bikin apa?</h2><p>Mainkan huruf dan warnanya. Lihat hasilmu langsung dalam 3D.</p></div>
+        <Link href="/generator">Buka studio desain <ArrowUpRight aria-hidden="true" /></Link>
+        <div className={styles.closingOrb} aria-hidden="true">G</div>
+      </section>
+    </div>
   );
 }

@@ -2793,6 +2793,86 @@ p {
     max-width: 270px;
   }
 }
+
+/* Homepage-only soft studio shell. */
+.home-header {
+  border-bottom: 1px solid #dae6fa;
+  background: #f3f7ff;
+  font-family: "Giftery Rounded", var(--font-geist), sans-serif;
+  backdrop-filter: none;
+}
+.home-header .nav-wrap {
+  width: min(1320px, calc(100% - 64px));
+  gap: 30px;
+}
+.home-header .nav-links {
+  gap: 8px;
+}
+.home-header .brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #3166e8;
+  color: white;
+  transform: rotate(-7deg);
+}
+.home-header .brand {
+  font-size: 25px;
+  font-weight: 750;
+}
+.home-header .nav-links > a,
+.home-header .nav-dropdown > button,
+.home-header .account-link {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.home-header .nav-links > a:hover,
+.home-header .nav-dropdown > button:hover,
+.home-header .nav-links > a.active,
+.home-header .nav-dropdown > button.active {
+  background: #e2edff;
+  color: #2458d1;
+}
+.home-header .nav-dropdown > button { display: flex; align-items: center; gap: 7px; }
+.home-header .nav-actions { gap: 14px; }
+.home-header .account-link { display: inline-flex; align-items: center; color: #344f78; }
+.home-header .account-link:hover { background: #e2edff; color: #2458d1; }
+.home-header .button {
+  min-height: 48px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: #3166e8;
+  border-color: #3166e8;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.home-header .button:hover { background: #2456cc; }
+body:has(.home-page) .site-footer {
+  background: #f4f8ff;
+  font-family: "Giftery Rounded", var(--font-geist), sans-serif;
+}
+@media (max-width: 700px) {
+  .home-header .nav-wrap { width: calc(100% - 36px); gap: 8px; }
+  .home-header .nav-links { gap: 0; }
+  .home-header .nav-links > a { min-height: 0; padding: 15px 10px; border-radius: 12px; }
+  .home-header .nav-dropdown > button { min-height: 0; padding: 15px 10px; border-radius: 12px; }
+  .home-header .nav-links.open { padding: 14px 20px; background: #f3f7ff; border-bottom: 1px solid #dae6fa; }
+  .home-header .nav-links.open > a,
+  .home-header .nav-links.open .nav-dropdown > button { font-size: 1rem; }
+  .home-header .account-link {
+    display: none;
+  }
+  .home-header .button.small {
+    display: inline-flex;
+    padding: 11px 13px;
+    font-size: 0.86rem;
+  }
+}
 @media (max-width: 699px) {
   .gift-hero {
     height: 800px;
